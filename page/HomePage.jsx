@@ -1,5 +1,4 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { Header, HeaderBackButton } from "@react-navigation/elements";
 import { HomeTabs } from "./HomeTabs";
 import AboutScreen from "./AboutScreen";
 
