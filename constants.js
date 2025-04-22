@@ -1,0 +1,1 @@
+export const API_URI = "https://lucas-web-server.vercel.app"
