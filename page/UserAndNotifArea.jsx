@@ -34,10 +34,7 @@ export function UserAndNotifArea() {
         [
           {
             text: "Fermer",
-            style: "cancel",
-            onPress: () => {
-              BackHandler.exitApp();
-            },
+            style: "cancel"
           },
         ]
       );

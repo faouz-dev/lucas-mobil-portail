@@ -87,10 +87,7 @@ function DocListElement({
         [
           {
             text: "Fermer",
-            style: "cancel",
-            onPress: () => {
-              BackHandler.exitApp();
-            },
+            style: "cancel"
           },
         ]
       );

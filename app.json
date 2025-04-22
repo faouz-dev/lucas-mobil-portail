@@ -9,7 +9,7 @@
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/lucas_splash.png",
-      "resizeMode": "contain",
+      "resizeMode": "cover",
       "backgroundColor": "#ffffff"
     },
     "ios": {
@@ -19,10 +19,23 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/lucas-logo.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.faouzdev.lucasmobileportal"
     },
     "web": {
       "favicon": "./assets/lucas-logo.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c0281600-cae5-44b8-bd0e-2b2464bd294b"
+      }
+    },
+    "owner": "faouzdev",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c0281600-cae5-44b8-bd0e-2b2464bd294b"
     }
   }
 }

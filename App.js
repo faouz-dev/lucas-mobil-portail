@@ -22,7 +22,7 @@ const navTheme = {
 };
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [session, setsession] = useState(null);
 
   useEffect(() => {
