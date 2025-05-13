@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Lucas Mobile Portal",
-    "slug": "lucas-mobile-portal",
+    "name": "Lucas Mobile Portail",
+    "slug": "lucas-mobile-portail",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/lucas-logo.png",
@@ -36,6 +36,9 @@
     },
     "updates": {
       "url": "https://u.expo.dev/c0281600-cae5-44b8-bd0e-2b2464bd294b"
-    }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

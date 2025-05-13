@@ -1,7 +1,4 @@
-import {
-  DefaultTheme,
-  NavigationContainer,
-} from "@react-navigation/native";
+import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -10,23 +7,20 @@ import { getASession } from "./utils/lucasFetchManager";
 import { HomePage } from "./page/HomePage";
 import { LoadingSpinner } from "./components/LoadingSpinner";
 import { SessionContext } from "./components/SessionContext";
-import {scale,verticalScale,moderateScale} from "react-native-size-matters"
+import { StatusBar, View } from "react-native";
+import { APP_COLORS } from "./constants";
+import { ScaledSheet } from "react-native-size-matters";
 
 const Stack = createNativeStackNavigator();
-const navTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: "transparent",
-  },
-};
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [session, setsession] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [session, setsession] = useState(
+    "ASP.NET_SessionId=suaxbqoxfvoootia3mnvi1cn"
+  );
 
   useEffect(() => {
-    getUserSession();
+    // getUserSession();
   }, []);
 
   async function getUserSession() {
@@ -49,28 +43,38 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer theme={navTheme}>
-      {isLoading ? (
-        <LoadingSpinner size="large" />
-      ) : (
-        <SessionContext.Provider value={[session, setsession]}>
-          <Stack.Navigator>
-            {session ? (
-              <Stack.Screen
-                name="Home"
-                component={HomePage}
-                options={{ headerShown: false }}
-              />
-            ) : (
-              <Stack.Screen
-                name="Login"
-                options={{ headerShown: false }}
-                component={LoginPage}
-              />
-            )}
-          </Stack.Navigator>
-        </SessionContext.Provider>
-      )}
-    </NavigationContainer>
+    <View style={s.container}>
+      <StatusBar barStyle="dark-content" />
+      <NavigationContainer>
+        {isLoading ? (
+          <LoadingSpinner size="large" />
+        ) : (
+          <SessionContext.Provider value={[session, setsession]}>
+            <Stack.Navigator>
+              {session ? (
+                <Stack.Screen
+                  name="Home"
+                  component={HomePage}
+                  options={{ headerShown: false }}
+                />
+              ) : (
+                <Stack.Screen
+                  name="Login"
+                  options={{ headerShown: false }}
+                  component={LoginPage}
+                />
+              )}
+            </Stack.Navigator>
+          </SessionContext.Provider>
+        )}
+      </NavigationContainer>
+    </View>
   );
 }
+
+const s = ScaledSheet.create({
+  container: {
+    backgroundColor: APP_COLORS.white,
+    flex: 1,
+  },
+});

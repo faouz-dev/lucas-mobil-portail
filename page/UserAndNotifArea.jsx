@@ -116,7 +116,7 @@ function Notif({ text }) {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f7fa",
+    // backgroundColor: "#f5f7fa",
     paddingHorizontal: moderateScale(10),
     paddingTop: verticalScale(30),
   },
