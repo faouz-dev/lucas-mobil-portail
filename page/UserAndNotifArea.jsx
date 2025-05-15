@@ -1,10 +1,25 @@
-import { Alert, BackHandler, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View, Image, Text } from "react-native";
 import { Txt } from "../components/Txt";
 import { SessionContext } from "../components/SessionContext";
 import { useContext, useState, useEffect } from "react";
 import { getUserInformation } from "../utils/lucasFetchManager";
 import { UserInfoContext } from "../components/UserInfoContext";
 import { scale, verticalScale, moderateScale } from "react-native-size-matters";
+import { APP_COLORS } from "../constants";
+
+import inAppLogo from "../assets/inAppLogo.png";
+
+const fakeuser = {
+  name: "John Doe",
+  faculty: "Faculté des sciences",
+  type: "Sience de la vie",
+  notifs: [
+    "Notification 1",
+    "Notification 2",
+    "Notification 3",
+    "Notification 4",
+  ],
+};
 
 export function UserAndNotifArea() {
   const [session, setsession] = useContext(SessionContext);
@@ -34,7 +49,7 @@ export function UserAndNotifArea() {
         [
           {
             text: "Fermer",
-            style: "cancel"
+            style: "cancel",
           },
         ]
       );
@@ -43,18 +58,42 @@ export function UserAndNotifArea() {
 
   return (
     <ScrollView style={s.container}>
+      {/* Lucas LOGO AND TITLE */}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Image source={inAppLogo} style={s.lucasLogo} resizeMode="contain" />
+        <Text
+          style={{
+            marginLeft: scale(10),
+            fontSize: moderateScale(20),
+            fontWeight: "bold",
+            flexShrink: 1,
+          }}
+        >
+          LUCAS UNIVERSITY COLLEGE
+        </Text>
+      </View>
+
       {/* Carte de profil - Skeleton ou données réelles */}
       <View style={s.infoContainer}>
         {loadedData == null ? (
           <LoadingUserInfo />
         ) : (
           <>
-            <Txt style={s.name_txt}>{loadedData.name}</Txt>
-            <Txt style={s.fac_txt}>{loadedData.faculty}</Txt>
-            <Txt style={s.type_txt}>{loadedData.type}</Txt>
+            <Text children={loadedData.name} style={s.name_txt} />
+            <Text children={loadedData.faculty} style={s.fac_txt} />
+            <Text children={loadedData.type} style={s.type_txt} />
           </>
         )}
       </View>
+
+      {/* Split line */}
+      <View style={s.splitLine} />
 
       {/* Zone de notifications - Skeleton ou données réelles */}
       <View style={s.notification_area}>
@@ -66,11 +105,17 @@ export function UserAndNotifArea() {
               <NotificationSkeleton />
               <NotificationSkeleton />
               <NotificationSkeleton />
-              <NotificationSkeleton />
+              <NotificationSkeleton isLatest={true} />
             </>
+          ) : loadedData.notifs.length == 0 ? (
+            <NoNotif />
           ) : (
             [...loadedData.notifs].map((notif, i) => (
-              <Notif text={notif} key={i} />
+              <Notif
+                text={notif}
+                key={i}
+                isLast={i == loadedData.notifs.length - 1}
+              />
             ))
           )}
         </View>
@@ -83,20 +128,20 @@ function LoadingUserInfo() {
   return (
     <>
       <View
-        style={[s.skeletonLine, { width: "60%", height: 28, marginBottom: 10 }]}
+        style={[s.skeletonLine, { width: "60%", height: moderateScale(28)}, s.name_txt]}
       />
       <View
-        style={[s.skeletonLine, { width: "50%", height: 20, marginBottom: 6 }]}
+        style={[s.skeletonLine, { width: "80%", height: moderateScale(20)}, s.fac_txt]}
       />
-      <View style={[s.skeletonLine, { width: "70%", height: 20 }]} />
+      <View style={[s.skeletonLine, { width: "80%", height: moderateScale(18)}]} />
     </>
   );
 }
 
 // Composant Skeleton pour les notifications
-function NotificationSkeleton() {
+function NotificationSkeleton({ isLatest }) {
   return (
-    <View style={s.notificationCard}>
+    <View style={[s.notificationCard, isLatest && { borderBottomWidth: 0 }]}>
       <View style={s.skeletonDot} />
       <View style={[s.skeletonLine, { flex: 1, height: 17 }]} />
     </View>
@@ -104,11 +149,19 @@ function NotificationSkeleton() {
 }
 
 // Composant Notif original
-function Notif({ text }) {
+function Notif({ text, isLast }) {
   return (
-    <View style={s.notificationCard}>
+    <View style={[s.notificationCard, isLast && { borderBottomWidth: 0 }]}>
       <View style={s.notificationDot} />
       <Txt style={s.notificationText}>{text}</Txt>
+    </View>
+  );
+}
+
+function NoNotif() {
+  return (
+    <View style={s.noNotifBox}>
+      <Text style={s.noNotifText}>Aucune notification</Text>
     </View>
   );
 }
@@ -117,81 +170,92 @@ const s = StyleSheet.create({
   container: {
     flex: 1,
     // backgroundColor: "#f5f7fa",
-    paddingHorizontal: moderateScale(10),
+    paddingHorizontal: scale(20),
     paddingTop: verticalScale(30),
   },
+  splitLine: {
+    height: 2,
+    backgroundColor: APP_COLORS.primaryRed,
+  },
   infoContainer: {
-    backgroundColor: "#1E88E5",
     borderRadius: moderateScale(16),
-    padding: moderateScale(24),
-    marginBottom: verticalScale(24),
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: verticalScale(4) },
-    shadowOpacity: 0.1,
-    shadowRadius: moderateScale(10),
-    elevation: 5,
+    paddingVertical: moderateScale(24),
   },
   // Textes agrandis
+  lucasLogo: {
+    height: moderateScale(70),
+    width: moderateScale(70),
+  },
   name_txt: {
-    color: "white",
-    fontSize: moderateScale(25), // Augmenté de 24 à 28
+    color: APP_COLORS.darkGreen,
+    fontSize: moderateScale(28), // Augmenté de 24 à 28
     fontWeight: "bold",
-    marginBottom: verticalScale(10),
+    marginBottom: verticalScale(5),
   },
   fac_txt: {
-    color: "rgba(255,255,255,0.9)",
-    fontSize: moderateScale(18), // Augmenté de 16 à 20
+    color: APP_COLORS.darkGreen,
+    fontSize: moderateScale(20), // Augmenté de 16 à 20
     fontWeight: "600",
-    marginBottom: verticalScale(6),
+    marginBottom: verticalScale(3),
     textTransform: "capitalize",
   },
   type_txt: {
-    color: "rgba(255,255,255,0.9)",
+    color: APP_COLORS.grayText,
     fontSize: moderateScale(18), // Augmenté de 16 à 20
     fontWeight: "600",
     textTransform: "capitalize",
   },
   notification_area: {
-    marginTop: verticalScale(50),
-    marginBottom: verticalScale(30),
+    marginTop: verticalScale(30),
   },
   sectionTitle: {
     fontSize: moderateScale(22), // Augmenté de 18 à 22
     fontWeight: "bold",
-    color: "#333",
+    color: APP_COLORS.blackText,
     marginBottom: verticalScale(18),
     paddingLeft: moderateScale(8),
     letterSpacing: moderateScale(0.5),
   },
   notificationsContainer: {
-    backgroundColor: "white",
-    borderRadius: moderateScale(12),
+    backgroundColor: APP_COLORS.notificationBackground,
+    borderRadius: moderateScale(10),
     paddingHorizontal: moderateScale(16),
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: verticalScale(2) },
-    shadowOpacity: 0.05,
-    shadowRadius: moderateScale(6),
-    elevation: 2,
+    borderColor: APP_COLORS.notificationBorder,
+    borderWidth: moderateScale(2),
+    // shadowColor: "#000",
+    // shadowOffset: { width: 0, height: verticalScale(2) },
+    // shadowOpacity: 0.05,
+    // shadowRadius: moderateScale(6),
+    // elevation: 2,
   },
   notificationCard: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: verticalScale(16),
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
+    borderBottomWidth: moderateScale(2),
+    borderBottomColor: APP_COLORS.notificationBorder,
   },
   notificationDot: {
-    width: moderateScale(10), // Légèrement agrandi
-    height: moderateScale(10), // Légèrement agrandi
+    width: moderateScale(10),
+    height: moderateScale(10),
     borderRadius: moderateScale(5),
-    backgroundColor: "#1E88E5",
+    backgroundColor: APP_COLORS.primaryRed,
     marginRight: moderateScale(12),
   },
   notificationText: {
     flex: 1,
-    fontSize: moderateScale(17), // Augmenté de 15 à 17
+    fontSize: moderateScale(17),
     color: "#444",
-    lineHeight: moderateScale(24), // Augmenté pour l'espacement
+    lineHeight: moderateScale(24),
+  },
+  noNotifBox: {
+    padding: moderateScale(20),
+    alignItems: 'center',
+  },
+  noNotifText: {
+    color: '#FF9800',
+    fontSize: moderateScale(14),
+    fontStyle: 'italic',
   },
   skeletonLine: {
     backgroundColor: "rgba(199, 197, 199, 0.5)",

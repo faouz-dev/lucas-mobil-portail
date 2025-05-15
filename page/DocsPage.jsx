@@ -7,15 +7,17 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Linking,
-  BackHandler,
+  Platform,
+  PermissionsAndroid,
 } from "react-native";
 import { Txt } from "../components/Txt";
 import Dialog from "react-native-dialog";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { moderateScale, verticalScale, scale } from "react-native-size-matters";
+import { SessionContext } from "../components/SessionContext";
+import { getDocs } from "../utils/lucasFetchManager";
 
 // Image import
-import imageTemplate from "../assets/imageTemplate.jpg";
 import courseSheduleImage from "../assets/cours_shedule.png";
 import exemNotifcationImage from "../assets/exam_notification.jpg";
 import absenceImage from "../assets/absence.jpg";
@@ -23,8 +25,17 @@ import tutitionAcountImage from "../assets/tuititionAcountStatement.jpg";
 import transcriptImage from "../assets/transcript.jpg";
 import studentProgramImage from "../assets/student_program.jpg";
 import download_icon from "../assets/download.png";
-import { SessionContext } from "../components/SessionContext";
-import { getDocs } from "../utils/lucasFetchManager";
+import { APP_COLORS } from "../constants";
+import { requestStoragePermission } from "../utils/permissionRequester";
+import { DirManager } from "../utils/DirManager";
+
+const docState = {
+  INITIALIZING: "INITIALIZING",
+  DOWNLOAD_IN_PROGRESS: "DOWNLOADING",
+  DOWNLOAD_COMPLETED: "DOWNLOADED",
+  DOWNLOAD_FAILED: "ERROR",
+  DOWNLOAD_NOT_STARTED: "NOT_DOWNLOADED",
+};
 
 export function DocsPage() {
   return (
@@ -64,7 +75,7 @@ export function DocsPage() {
 }
 
 function DocListElement({
-  imageSource = imageTemplate,
+  imageSource = null,
   title = "test",
   docType = null,
 }) {
@@ -72,13 +83,42 @@ function DocListElement({
   const [modalVisible, setModalVisible] = useState(false);
   const [session, setsession] = useContext(SessionContext);
 
+  const notReady = () => {
+    if (items == null) return true;
+    return items.find((item) => item.state == docState.INITIALIZING) != null;
+  };
+
+  const updateItemState = (index, newState) => {
+    setitems((prev) => {
+      const newItems = [...prev];
+      newItems[index].state = newState;
+      return newItems;
+    });
+  };
+
   async function openDocModal() {
     setModalVisible(true);
+
+    //Recupearations des informations
     try {
       if (items !== null) return;
       const docs = await getDocs(session, docType);
       // console.log(docs);
-      setitems(docs.docs);
+
+      const initializedDocs = docs.docs.map((doc) => ({
+        ...doc,
+        state: docState.INITIALIZING,
+      }));
+      setitems(initializedDocs);
+
+      initializedDocs.forEach(async (doc, i) => {
+        const filename = doc.link.split("/").pop();
+        const filePath = await DirManager.getFileIfExist(filename);
+        updateItemState(
+          i,
+          filePath ? docState.DOWNLOAD_COMPLETED : docState.DOWNLOAD_NOT_STARTED
+        );
+      });
     } catch (error) {
       // console.log(error);
       Alert.alert(
@@ -87,7 +127,7 @@ function DocListElement({
         [
           {
             text: "Fermer",
-            style: "cancel"
+            style: "cancel",
           },
         ]
       );
@@ -109,8 +149,8 @@ function DocListElement({
       >
         <Dialog.Title style={s.dialogTitle}>{title}</Dialog.Title>
         <View style={s.dialogBody}>
-          {items == null ? (
-            <ActivityIndicator size="large" color="#1E88E5" />
+          {notReady() ? (
+            <ActivityIndicator size="large" color={APP_COLORS.lightGreen} />
           ) : items.length == 0 ? (
             <View
               style={{
@@ -120,7 +160,7 @@ function DocListElement({
               }}
             >
               <Txt style={{ fontStyle: "italic", fontWeight: "normal" }}>
-                Aucune donnee trouver
+                Aucune donnée trouvée
               </Txt>
             </View>
           ) : (
@@ -142,6 +182,7 @@ function DocListElement({
 }
 
 function DownloadableDocElement({ doc }) {
+  
   const onDownlaodBtnClick = () => {
     //TODO Open the url
     Linking.openURL(doc.link);
@@ -172,28 +213,30 @@ function DownloadableDocElement({ doc }) {
 const s = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f5f5f5",
+    // backgroundColor: "#f5f5f5",
     paddingTop: verticalScale(30),
     paddingHorizontal: moderateScale(10),
   },
   docListCard: {
     borderRadius: moderateScale(12),
-    backgroundColor: "#fff",
+    backgroundColor: APP_COLORS.white,
     flexDirection: "row",
     marginBottom: verticalScale(12),
-    height: verticalScale(90),
+    height: verticalScale(80),
     overflow: "hidden",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: verticalScale(1),
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: moderateScale(3),
+    borderWidth: moderateScale(2),
+    borderColor: APP_COLORS.darkGreen,
+    // elevation: 2,
+    // shadowColor: "#000",
+    // shadowOffset: {
+    //   width: 0,
+    //   height: verticalScale(1),
+    // },
+    // shadowOpacity: 0.1,
+    // shadowRadius: moderateScale(3),
   },
   cardImage: {
-    width: moderateScale(90),
+    width: moderateScale(80),
     height: "100%",
   },
   textContainer: {
@@ -204,7 +247,7 @@ const s = StyleSheet.create({
   title: {
     fontSize: moderateScale(20),
     fontWeight: "600",
-    color: "#333",
+    color: APP_COLORS.darkGreen,
     marginBottom: verticalScale(4),
   },
   dialogContainer: {
@@ -225,7 +268,7 @@ const s = StyleSheet.create({
     // borderTopRightRadius: moderateScale(20),
   },
   dialogTitle: {
-    color: "#1E88E5",
+    color: APP_COLORS.primaryRed,
     fontSize: moderateScale(18),
     fontWeight: "bold",
     padding: 0,
@@ -237,7 +280,7 @@ const s = StyleSheet.create({
   },
   downlaodDocTxt: {
     fontWeight: "500",
-    color: "#333",
+    color: APP_COLORS.blackText,
     fontSize: moderateScale(18),
     paddingRight: moderateScale(10),
   },
