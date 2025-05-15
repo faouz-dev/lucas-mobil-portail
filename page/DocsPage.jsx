@@ -16,6 +16,7 @@ import { useContext, useEffect, useState } from "react";
 import { moderateScale, verticalScale, scale } from "react-native-size-matters";
 import { SessionContext } from "../components/SessionContext";
 import { getDocs } from "../utils/lucasFetchManager";
+import { useNavigation } from "@react-navigation/native";
 
 // Image import
 import courseSheduleImage from "../assets/cours_shedule.png";
@@ -26,16 +27,6 @@ import transcriptImage from "../assets/transcript.jpg";
 import studentProgramImage from "../assets/student_program.jpg";
 import download_icon from "../assets/download.png";
 import { APP_COLORS } from "../constants";
-import { requestStoragePermission } from "../utils/permissionRequester";
-import { DirManager } from "../utils/DirManager";
-
-const docState = {
-  INITIALIZING: "INITIALIZING",
-  DOWNLOAD_IN_PROGRESS: "DOWNLOADING",
-  DOWNLOAD_COMPLETED: "DOWNLOADED",
-  DOWNLOAD_FAILED: "ERROR",
-  DOWNLOAD_NOT_STARTED: "NOT_DOWNLOADED",
-};
 
 export function DocsPage() {
   return (
@@ -82,19 +73,15 @@ function DocListElement({
   const [items, setitems] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [session, setsession] = useContext(SessionContext);
+  const navigate = useNavigation();
 
-  const notReady = () => {
-    if (items == null) return true;
-    return items.find((item) => item.state == docState.INITIALIZING) != null;
-  };
-
-  const updateItemState = (index, newState) => {
-    setitems((prev) => {
-      const newItems = [...prev];
-      newItems[index].state = newState;
-      return newItems;
-    });
-  };
+  // const updateItemState = async (index, state) => {
+  //   setitems((prev) => {
+  //     let newItems = [...prev];
+  //     newItems[index].state = state;
+  //     return newItems;
+  //   });
+  // };
 
   async function openDocModal() {
     setModalVisible(true);
@@ -103,22 +90,7 @@ function DocListElement({
     try {
       if (items !== null) return;
       const docs = await getDocs(session, docType);
-      // console.log(docs);
-
-      const initializedDocs = docs.docs.map((doc) => ({
-        ...doc,
-        state: docState.INITIALIZING,
-      }));
-      setitems(initializedDocs);
-
-      initializedDocs.forEach(async (doc, i) => {
-        const filename = doc.link.split("/").pop();
-        const filePath = await DirManager.getFileIfExist(filename);
-        updateItemState(
-          i,
-          filePath ? docState.DOWNLOAD_COMPLETED : docState.DOWNLOAD_NOT_STARTED
-        );
-      });
+      setitems(docs.docs);
     } catch (error) {
       // console.log(error);
       Alert.alert(
@@ -149,7 +121,7 @@ function DocListElement({
       >
         <Dialog.Title style={s.dialogTitle}>{title}</Dialog.Title>
         <View style={s.dialogBody}>
-          {notReady() ? (
+          {items == null ? (
             <ActivityIndicator size="large" color={APP_COLORS.lightGreen} />
           ) : items.length == 0 ? (
             <View
@@ -165,7 +137,10 @@ function DocListElement({
             </View>
           ) : (
             items.map((item, i) => (
-              <DownloadableDocElement doc={item} key={i} />
+              <DownloadableDocElement doc={{ ...item }} key={i} onDownlaodBtnClick={()=> {
+                setModalVisible(false)
+                return navigate.navigate("pdfViewer",{url : item.link})
+              }}/>
             ))
           )}
         </View>
@@ -181,12 +156,7 @@ function DocListElement({
   );
 }
 
-function DownloadableDocElement({ doc }) {
-  
-  const onDownlaodBtnClick = () => {
-    //TODO Open the url
-    Linking.openURL(doc.link);
-  };
+function DownloadableDocElement({ doc, onDownlaodBtnClick}) {
 
   return (
     <View
