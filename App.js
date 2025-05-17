@@ -15,9 +15,7 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(false);
-  const [session, setsession] = useState(
-    "ASP.NET_SessionId=joejv3qaqkkxtrenp2jcilaz"
-  );
+  const [session, setsession] = useState("ASP.NET_SessionId=jeo31ynifsiehthleeu2200w");
 
   useEffect(() => {
     // getUserSession();

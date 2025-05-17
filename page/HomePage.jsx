@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { HomeTabs } from "./HomeTabs";
 import AboutScreen from "./AboutScreen";
 import PdfViewer from "./PdfViewer";
+import { APP_COLORS } from "../constants";
 
 const Stack = createNativeStackNavigator();
 
@@ -23,7 +24,14 @@ export function HomePage({ navigator }) {
       <Stack.Screen
         name="pdfViewer"
         component={PdfViewer}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: true,
+          title: "PDF Viewer",
+          headerStyle: {
+            backgroundColor: APP_COLORS.darkGreen,
+          },
+          headerTintColor: "white",
+        }}
       />
     </Stack.Navigator>
   );

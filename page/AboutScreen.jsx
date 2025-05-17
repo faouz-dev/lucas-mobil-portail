@@ -4,21 +4,24 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Image,
 } from "react-native";
 import { moderateScale, verticalScale } from 'react-native-size-matters';
+
+import LucasLogo from "../assets/lucas-logo.png"
 
 const AboutScreen = () => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.content}>
         {/* Icône/Emoji */}
-        <Text style={styles.icon}>📱</Text>
+        <Image source={LucasLogo} style={styles.icon} resizeMode="contain"/>
 
         {/* Titre */}
-        <Text style={styles.title}>Lucas Mobile Portal</Text>
+        <Text style={styles.title}>Lucas Mobile Portail</Text>
 
         {/* Version */}
-        <Text style={styles.version}>Version 1.0.0</Text>
+        <Text style={styles.version}>Version 1.0.1</Text>
 
         {/* Description */}
         <View style={styles.descriptionContainer}>
@@ -55,9 +58,9 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(40),
   },
   icon: {
-    fontSize: moderateScale(48),
+    height: moderateScale(150),
     marginBottom: verticalScale(24),
-    color: "#4a6da7",
+    // color: "#4a6da7",
   },
   title: {
     fontSize: moderateScale(24),

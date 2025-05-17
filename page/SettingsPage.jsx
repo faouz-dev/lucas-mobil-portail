@@ -5,7 +5,8 @@ import { useContext, useEffect } from "react";
 import { SessionContext } from "../components/SessionContext";
 import { useNavigation } from "@react-navigation/native";
 import { UserInfoContext } from "../components/UserInfoContext";
-import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
+import { scale, verticalScale, moderateScale, ScaledSheet } from 'react-native-size-matters';
+import { APP_COLORS } from "../constants";
 
 export function SettingsPage() {
   const [session, setsession] = useContext(SessionContext);
@@ -15,8 +16,8 @@ export function SettingsPage() {
   return (
     <View style={styles.container}>
       <View style={{ alignItems: "center", marginBottom: 30 }}>
-        <Image source={avatarImage} style={{ width: 300, height: 300 }} />
-        <Text style={{ marginTop: 10, fontSize: 18 }}>{username}</Text>
+        <Image source={avatarImage} style={{ width: moderateScale(230), height: moderateScale(230) }} />
+        <Text style={{ marginTop: moderateScale(18), fontSize: moderateScale(18), color: APP_COLORS.darkGreen }}>{username}</Text>
       </View>
       {/* Carte des options */}
       <View style={styles.optionsCard}>
@@ -50,25 +51,24 @@ export function SettingsPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = ScaledSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f4f4f4",
+    backgroundColor: APP_COLORS.white,
     justifyContent: "center",
-    padding: moderateScale(20),
+    padding: "20@ms",
   },
   optionsCard: {
-    backgroundColor: "white",
     borderRadius: moderateScale(12),
     paddingHorizontal: moderateScale(16),
     shadowColor: "#000",
     shadowOffset: { 
       width: 0, 
-      height: verticalScale(2) 
+      height: verticalScale(3) 
     },
     shadowOpacity: 0.1,
     shadowRadius: moderateScale(6),
-    elevation: 3,
+    elevation: moderateScale(3),
   },
   optionButton: {
     paddingVertical: verticalScale(18),
@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   separator: {
     height: verticalScale(1),
     backgroundColor: "#f0f0f0",
-    marginHorizontal: moderateScale(-16),
+    marginHorizontal: moderateScale(-13),
   },
 });

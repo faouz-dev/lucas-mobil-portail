@@ -13,6 +13,7 @@ import { getASession } from "../utils/lucasFetchManager";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SessionContext } from "../components/SessionContext";
 import { moderateScale, verticalScale, scale } from 'react-native-size-matters';
+import { APP_COLORS } from "../constants";
 
 export function LoginPage() {
   const [numEtud, setnumEtud] = useState("");
@@ -123,7 +124,7 @@ const s = StyleSheet.create({
   form: {
     paddingVertical: verticalScale(30),
     paddingHorizontal: moderateScale(30),
-    backgroundColor: "white",
+    backgroundColor: APP_COLORS.white,
     borderRadius: moderateScale(20),
     width: "85%",
     shadowColor: "#000",
@@ -140,7 +141,7 @@ const s = StyleSheet.create({
     textAlign: "center",
     fontWeight: "bold",
     marginBottom: verticalScale(30),
-    color: "#1E88E5",
+    color: APP_COLORS.darkGreen,
   },
   input: {
     height: verticalScale(50),
@@ -158,13 +159,13 @@ const s = StyleSheet.create({
     marginTop: verticalScale(20),
   },
   sendButton: {
-    backgroundColor: "#1E88E5",
+    backgroundColor: APP_COLORS.lightGreen,
     paddingVertical: verticalScale(15),
     paddingHorizontal: moderateScale(30),
     borderRadius: moderateScale(10),
     width: "100%",
     alignItems: "center",
-    shadowColor: "#1E88E5",
+    shadowColor: APP_COLORS.darkGreen,
     shadowOffset: {
       width: 0,
       height: verticalScale(2),

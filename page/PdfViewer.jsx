@@ -13,20 +13,20 @@ export default function PdfViewer({ route }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={s.topBar}>
+      {/* <View style={s.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
           <Text style={s.backBtnText}>← Retour</Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
       <WebView
         source={{ uri: viewerUrl }}
         style={{ flex: 1 }}
         startInLoadingState
-        renderLoading={() => (
-          <View style={s.loadingContainer}>
-            <ActivityIndicator size="large" color={APP_COLORS.primaryRed} />
-          </View>
-        )}
+        // renderLoading={() => (
+        //   <View style={s.loadingContainer}>
+        //     <ActivityIndicator size="large" color={APP_COLORS.primaryRed}/>
+        //   </View>
+        // )}
       />
     </View>
   );
