@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Lucas Mobile Portail",
-    "slug": "lucas-mobile-portail",
+    "slug": "lucas-mobile-portal",
     "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/lucas-logo.png",
