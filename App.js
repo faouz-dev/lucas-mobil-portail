@@ -14,11 +14,11 @@ import { ScaledSheet } from "react-native-size-matters";
 const Stack = createNativeStackNavigator();
 
 export default function App() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [session, setsession] = useState("ASP.NET_SessionId=jeo31ynifsiehthleeu2200w");
+  const [isLoading, setIsLoading] = useState(true);
+  const [session, setsession] = useState(null);
 
   useEffect(() => {
-    // getUserSession();
+    getUserSession();
   }, []);
 
   async function getUserSession() {
